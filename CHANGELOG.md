@@ -10,6 +10,20 @@
 
 ---
 
+## [0.9.3] - 2026-12-01
+
+### Ajouté
+
+### Modifié
+
+- Dépendance `Hydro-Quebec-API-Wrapper` mise à jour de 4.5.0 à 4.5.1. Depuis la modification du portail Hydro-Québec, la connexion aboutit maintenant aussi pour un compte dont le profil a un numéro de cellulaire : l'étape du choix de la méthode de vérification et la page d'ajout de numéro sont franchies automatiquement, jusqu'à la page du code envoyé par courriel. Cette version inclut les tests de couverture de ce chemin.
+
+### Corrigé
+
+### Retiré
+
+---
+
 ## [0.9.2] - 2026-11-13
 
 ### Ajouté

@@ -1395,7 +1395,7 @@ wheels = [
 
 [[package]]
 name = "hydro-quebec-api-wrapper"
-version = "4.5.0"
+version = "4.5.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiocache" },
@@ -1404,9 +1404,9 @@ dependencies = [
     { name = "python-dateutil" },
     { name = "pytz" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d6/41/39b84b1f54c5a39b5b22008742dd94fabb3d6f84cb9cb17178dfba0a8566/hydro_quebec_api_wrapper-4.5.0.tar.gz", hash = "sha256:9044820e4524fbe1a98fd13bc9e48277964268e8b04ec1be84060638b3c971ef", size = 425303, upload-time = "2026-11-13T21:20:12.984403Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/22/8a/ecdb827a65ad83f122603cb5d02456ef63b91d1ceb681caccc71eb8c77f8/hydro_quebec_api_wrapper-4.5.1.tar.gz", hash = "sha256:78d35b255e7de0424b023b1192a63119fb0eed4fd67b0586d3a6e71daf5778d3", size = 548828, upload-time = "2026-12-01T17:11:00.551694Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ed/06/466b9ac84139f560aa5fa881c83b4a4d5fc37569a1093e1e6f6bafbcb331/hydro_quebec_api_wrapper-4.5.0-py3-none-any.whl", hash = "sha256:b4f9a203f67b3397ff9d188cb95156a5661d093985b5cb153ab4390bb5242ac2", size = 77123, upload-time = "2026-11-13T21:20:11.779125Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/c5/9046bf91477ec227978b7ca71c118a3aa74633fa1b8c218e9606bd6bdc63/hydro_quebec_api_wrapper-4.5.1-py3-none-any.whl", hash = "sha256:1ce0fc967624dc63205a371a78f9b8d86df4a295cdbf90befa80fe5c96378b1a", size = 103002, upload-time = "2026-12-01T17:10:59.352620Z" },
 ]
 
 [[package]]
@@ -1432,7 +1432,7 @@ dev = [
 [package.metadata.requires-dev]
 dev = [
     { name = "freezegun", specifier = ">=1.5.0" },
-    { name = "hydro-quebec-api-wrapper", specifier = "==4.5.0" },
+    { name = "hydro-quebec-api-wrapper", specifier = "==4.5.1" },
     { name = "mypy", specifier = ">=1.13.0" },
     { name = "pytest", specifier = ">=8.3.0" },
     { name = "pytest-asyncio", specifier = ">=0.24.0" },

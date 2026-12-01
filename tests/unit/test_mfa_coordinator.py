@@ -122,9 +122,15 @@ async def test_updates_stop_while_a_code_is_pending(
     mock_config_entry: MockConfigEntry,
     mock_webuser: MagicMock,
     mock_public_client: MagicMock,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Once a code is required, scheduled updates no longer touch the portal."""
     mock_config_entry.add_to_hass(hass)
+    # The premise of this test is that no data source can feed the update.
+    # In winter the OpenData fetch succeeds and the coordinator returns that
+    # data instead of failing, so pin the season to keep the assertion about
+    # the pending verification code independent of the day the suite runs.
+    monkeypatch.setattr(coordinator_module, "is_winter_season", lambda: False)
     mock_webuser.session_expired = True
     mock_webuser.login = AsyncMock(return_value=MFA_REQUIRED)
     coordinator = _build_coordinator(hass, mock_config_entry, mock_webuser, mock_public_client)

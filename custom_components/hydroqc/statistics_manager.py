@@ -60,9 +60,9 @@ class StatisticsManager:
         2. No statistics found → Return (True, None) to trigger 30-day regular sync
         3. Statistics found → Check first day coverage:
            - First day has NO data (state = 0) → Return (True, None) to trigger 30-day regular sync
-           - First day has data → Check for corruption and gaps
+           - First day has data → Check for a decreasing cumulative sum
            - Find most recent valid state > 0
-           - Return (False, next_day) for incremental sync or (False, None) if up to date
+           - Resume on the local date when the last valid hourly interval ends
 
         Returns:
             Tuple of (needs_initial_sync: bool, sync_start_date: date | None)
@@ -181,9 +181,10 @@ class StatisticsManager:
             last_stat_time = last_valid_stat["start"]
 
             # Home Assistant returns timestamps in seconds (Unix epoch)
-            last_date = datetime.datetime.fromtimestamp(last_stat_time, tz=datetime.UTC).date()
+            last_date = datetime.datetime.fromtimestamp(last_stat_time, tz).date()
 
-            sync_start = last_date + datetime.timedelta(days=1)
+            # A full day's last interval ends at midnight. A partial day needs another fetch.
+            sync_start = datetime.datetime.fromtimestamp(last_valid_stat["end"], tz).date()
 
             # Don't sync if we're already up to date
             if sync_start >= today:

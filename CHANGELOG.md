@@ -6,6 +6,9 @@
 
 ### Corrigé
 
+- La reprise de la synchronisation horaire après un redémarrage pouvait sauter une journée de consommation ou les dernières heures d’une journée incomplète.
+- Au démarrage, l’intégration tient compte des changements apportés à l’option de synchronisation de la consommation après l’installation.
+
 ### Retiré
 
 ---

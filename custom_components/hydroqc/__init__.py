@@ -128,7 +128,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     if coordinator.is_portal_mode and coordinator._contract:
         # Check if consumption sync is enabled
-        enable_consumption_sync = entry.data.get("enable_consumption_sync", True)
+        enable_consumption_sync = entry.options.get(
+            "enable_consumption_sync", entry.data.get("enable_consumption_sync", True)
+        )
 
         if enable_consumption_sync:
             # Check if this is the first setup (history_days present) or a restart (flag removed)

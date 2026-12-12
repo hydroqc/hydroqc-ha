@@ -107,6 +107,9 @@ class HydroQcDataCoordinator(
         # Track first refresh completion (set by __init__.py after setup)
         self._first_refresh_done: bool = False
 
+        # Deferred first refresh task, cancelled in async_shutdown
+        self._initial_refresh_task: asyncio.Task[None] | None = None
+
         # True only while handling a scheduled OpenData refresh
         self._scheduled_opendata_refresh = False
 
@@ -783,6 +786,14 @@ class HydroQcDataCoordinator(
     async def async_shutdown(self) -> None:
         """Shutdown coordinator and close sessions."""
         _LOGGER.debug("Shutting down coordinator")
+        # Cancel the deferred first refresh if still in flight
+        if self._initial_refresh_task is not None:
+            self._initial_refresh_task.cancel()
+            try:
+                await self._initial_refresh_task
+            except asyncio.CancelledError:
+                _LOGGER.debug("Cancelled deferred first refresh task")
+
         # Cancel any running CSV import task
         if hasattr(self, "_csv_import_task") and self._csv_import_task:
             if not self._csv_import_task.done():

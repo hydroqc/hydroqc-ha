@@ -13,8 +13,6 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import (
-    ConfigEntryAuthFailed,
-    ConfigEntryNotReady,
     HomeAssistantError,
 )
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -73,15 +71,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = HydroQcDataCoordinator(hass, entry)
     await coordinator.async_restore_session()
 
-    try:
-        await coordinator.async_config_entry_first_refresh()
-    except ConfigEntryAuthFailed:
-        raise
-    except Exception as err:
-        raise ConfigEntryNotReady(f"Error connecting to Hydro-Québec: {err}") from err
-
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN][entry.entry_id] = coordinator
+
+    # Non-blocking startup: defer the first refresh so HA's bootstrap does not
+    # wait on the Hydro-Québec portal (~2 min per contract). Entities only need
+    # entry data; RestoreEntity covers the gap (cf. claudegel/sinope-130 #565).
+    coordinator._initial_refresh_task = hass.async_create_task(
+        _async_deferred_first_refresh(hass, entry, coordinator)
+    )
 
     # Load persisted calendar event UIDs from storage
     await coordinator.async_load_calendar_uids()
@@ -91,9 +89,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Register services (only once, first entry sets them up)
     if not hass.services.has_service(DOMAIN, SERVICE_REFRESH_DATA):
         await _async_register_services(hass)
-
-    # Mark first refresh as done
-    coordinator._first_refresh_done = True
 
     # Register options update listener for immediate calendar sync
     async def _async_options_updated(hass: HomeAssistant, config_entry: ConfigEntry) -> None:
@@ -126,41 +121,57 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
 
-    if coordinator.is_portal_mode and coordinator._contract:
-        # Check if consumption sync is enabled
-        enable_consumption_sync = entry.data.get("enable_consumption_sync", True)
-
-        if enable_consumption_sync:
-            # Check if this is the first setup (history_days present) or a restart (flag removed)
-            # We only import history once after initial setup, not on every restart
-            history_days = entry.data.get("history_days", 0)
-
-            if history_days > 0:
-                # First setup - remove the flag so it doesn't run again on restart
-                new_data = dict(entry.data)
-                del new_data["history_days"]
-                hass.config_entries.async_update_entry(entry, data=new_data)
-
-                if history_days > 30:
-                    _LOGGER.info(
-                        "User requested %d-day history import, starting CSV import "
-                        "(regular sync will run after CSV import completes)",
-                        history_days,
-                    )
-                    coordinator.async_sync_consumption_history(days_back=history_days)
-                else:
-                    # 30 days or less: regular initial sync already covers this
-                    hass.async_create_task(coordinator._async_regular_consumption_sync())
-            else:
-                # Restart - just run regular sync to catch up on recent data
-                hass.async_create_task(coordinator._async_regular_consumption_sync())
-        else:
-            _LOGGER.info(
-                "Consumption sync disabled for %s, skipping consumption history import",
-                coordinator.contract_name,
-            )
-
     return True
+
+
+async def _async_deferred_first_refresh(
+    hass: HomeAssistant, entry: ConfigEntry, coordinator: HydroQcDataCoordinator
+) -> None:
+    """Run the first refresh after setup, without blocking bootstrap."""
+    _LOGGER.info("Starting deferred first refresh for %s", coordinator.contract_name)
+    # Plain async_refresh: HA handles reauth on failure, scheduled updates retry
+    try:
+        await coordinator.async_refresh()
+    except Exception:  # pylint: disable=broad-except
+        _LOGGER.exception(
+            "First Hydro-Québec refresh failed for %s; the scheduled updates "
+            "will retry. Sensor values may be stale until then.",
+            coordinator.contract_name,
+        )
+
+    # Mark first refresh as done (hourly consumption sync re-arms from here)
+    coordinator._first_refresh_done = True
+
+    if not (coordinator.is_portal_mode and coordinator._contract):
+        return
+
+    # History import and restart catch-up: need coordinator._contract, only
+    # set after a successful fetch.
+    enable_consumption_sync = entry.data.get("enable_consumption_sync", True)
+    if not enable_consumption_sync:
+        _LOGGER.info(
+            "Consumption sync disabled for %s, skipping consumption history import",
+            coordinator.contract_name,
+        )
+        return
+
+    # First setup: consume the history_days flag once (not on every restart).
+    history_days = entry.data.get("history_days", 0)
+    if history_days > 0:
+        new_data = dict(entry.data)
+        del new_data["history_days"]
+        hass.config_entries.async_update_entry(entry, data=new_data)
+
+        if history_days > 30:
+            _LOGGER.info(
+                "User requested %d-day history import, starting CSV import "
+                "(regular sync will run after CSV import completes)",
+                history_days,
+            )
+            coordinator.async_sync_consumption_history(days_back=history_days)
+            return
+    # 30 days or less, or a restart: catch up on recent data.
+    hass.async_create_task(coordinator._async_regular_consumption_sync())
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

@@ -69,7 +69,7 @@ SENSORS: Final = {
     "balance": {
         "data_source": "account.balance",
         "device_class": "monetary",
-        "state_class": "total",
+        "state_class": "total_increasing",
         "icon": "mdi:currency-usd",
         "unit": "CAD",
         "rates": ["ALL"],
@@ -96,7 +96,7 @@ SENSORS: Final = {
     "current_billing_period_total_to_date": {
         "data_source": "contract.cp_current_bill",
         "device_class": "monetary",
-        "state_class": "total",
+        "state_class": "total_increasing",
         "icon": "mdi:currency-usd",
         "unit": "CAD",
         "rates": ["ALL"],
@@ -104,7 +104,7 @@ SENSORS: Final = {
     "current_billing_period_projected_bill": {
         "data_source": "contract.cp_projected_bill",
         "device_class": "monetary",
-        "state_class": "total",
+        "state_class": "measurement",
         "icon": "mdi:currency-usd",
         "unit": "CAD",
         "rates": ["ALL"],
@@ -112,7 +112,7 @@ SENSORS: Final = {
     "current_billing_period_daily_bill_mean": {
         "data_source": "contract.cp_daily_bill_mean",
         "device_class": "monetary",
-        "state_class": "total",
+        "state_class": "measurement",
         "icon": "mdi:currency-usd",
         "unit": "CAD",
         "rates": ["ALL"],
@@ -153,7 +153,7 @@ SENSORS: Final = {
     "current_billing_period_kwh_cost_mean": {
         "data_source": "contract.cp_kwh_cost_mean",
         "device_class": "monetary",
-        "state_class": "total",
+        "state_class": "measurement",
         "icon": "mdi:currency-usd",
         "unit": "CAD/kWh",
         "rates": ["ALL"],
@@ -214,7 +214,7 @@ SENSORS: Final = {
     "amount_saved_vs_base_rate": {
         "data_source": "contract.amount_saved_vs_base_rate",
         "device_class": "monetary",
-        "state_class": "total",
+        "state_class": "total", # can actually lower, do not use "total_increasing"
         "icon": "mdi:currency-usd",
         "unit": "CAD",
         "rates": ["DT", "DPC"],
@@ -278,7 +278,7 @@ SENSORS: Final = {
     "wc_cumulated_credit": {
         "data_source": "contract.peak_handler.cumulated_credit",
         "device_class": "monetary",
-        "state_class": "total",
+        "state_class": "total_increasing",
         "icon": "mdi:currency-usd",
         "unit": "CAD",
         "rates": ["DCPC"],
@@ -286,7 +286,7 @@ SENSORS: Final = {
     "wc_projected_cumulated_credit": {
         "data_source": "contract.peak_handler.projected_cumulated_credit",
         "device_class": "monetary",
-        "state_class": "total",
+        "state_class": "measurement",
         "icon": "mdi:currency-usd",
         "unit": "CAD",
         "rates": ["DCPC"],
@@ -357,7 +357,7 @@ SENSORS: Final = {
     "wc_yesterday_morning_peak_credit": {
         "data_source": "contract.peak_handler.yesterday_morning_peak.credit",
         "device_class": "monetary",
-        "state_class": "total",
+        "state_class": "total_increasing",
         "icon": "mdi:currency-usd",
         "unit": "CAD",
         "rates": ["DCPC"],
@@ -365,6 +365,7 @@ SENSORS: Final = {
     "wc_yesterday_morning_peak_actual_consumption": {
         "data_source": "contract.peak_handler.yesterday_morning_peak.actual_consumption",
         "device_class": "energy",
+        "state_class": "total_increasing",
         "icon": "mdi:home-lightning-bolt",
         "unit": "kWh",
         "rates": ["DCPC"],
@@ -372,6 +373,7 @@ SENSORS: Final = {
     "wc_yesterday_morning_peak_ref_consumption": {
         "data_source": "contract.peak_handler.yesterday_morning_peak.ref_consumption",
         "device_class": "energy",
+        "state_class": "total_increasing",
         "icon": "mdi:home-lightning-bolt",
         "unit": "kWh",
         "rates": ["DCPC"],
@@ -379,6 +381,7 @@ SENSORS: Final = {
     "wc_yesterday_morning_peak_saved_consumption": {
         "data_source": "contract.peak_handler.yesterday_morning_peak.saved_consumption",
         "device_class": "energy",
+        "state_class": "total_increasing",
         "icon": "mdi:home-lightning-bolt",
         "unit": "kWh",
         "rates": ["DCPC"],
@@ -386,7 +389,7 @@ SENSORS: Final = {
     "wc_yesterday_evening_peak_credit": {
         "data_source": "contract.peak_handler.yesterday_evening_peak.credit",
         "device_class": "monetary",
-        "state_class": "total",
+        "state_class": "total_increasing",
         "icon": "mdi:currency-usd",
         "unit": "CAD",
         "rates": ["DCPC"],
@@ -394,6 +397,7 @@ SENSORS: Final = {
     "wc_yesterday_evening_peak_actual_consumption": {
         "data_source": "contract.peak_handler.yesterday_evening_peak.actual_consumption",
         "device_class": "energy",
+        "state_class": "total_increasing",
         "icon": "mdi:home-lightning-bolt",
         "unit": "kWh",
         "rates": ["DCPC"],
@@ -401,6 +405,7 @@ SENSORS: Final = {
     "wc_yesterday_evening_peak_ref_consumption": {
         "data_source": "contract.peak_handler.yesterday_evening_peak.ref_consumption",
         "device_class": "energy",
+        "state_class": "total_increasing",
         "icon": "mdi:home-lightning-bolt",
         "unit": "kWh",
         "rates": ["DCPC"],
@@ -408,6 +413,7 @@ SENSORS: Final = {
     "wc_yesterday_evening_peak_saved_consumption": {
         "data_source": "contract.peak_handler.yesterday_evening_peak.saved_consumption",
         "device_class": "energy",
+        "state_class": "total_increasing",
         "icon": "mdi:home-lightning-bolt",
         "unit": "kWh",
         "rates": ["DCPC"],
